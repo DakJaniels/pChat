@@ -627,7 +627,7 @@ function pChat.InitializeMessageFormatters()
     -- WARNING : See FormatSysMessage()
     local function AddLinkHandlerToLine(text, chanCode, numLine)
         local rawText = ReformatSysMessages(text) -- FUCK YOU
-        logger:Verbose(strfor("[pChat]AddLinkHandlerToLine - text: %s, rawText: %s", tos(text), tos(rawText)))
+        logger:Verbose("[pChat]AddLinkHandlerToLine - text: %s, rawText: %s", text, rawText)
 
         local start = 1
         local rawTextlen = strlen(rawText)

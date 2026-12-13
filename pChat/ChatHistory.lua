@@ -149,85 +149,132 @@ function pChat.InitializeChatHistory()
         -- Restore Chat
         local lastInsertionWas = 0
         local restoredPrefix = GetString(PCHAT_RESTORED_PREFIX)
+        local pchatLinkPattern = "|H1:" .. CONSTANTS.PCHAT_LINK .. ":%d+:"
+        local pchatLinkPrefix = "|H1:" .. CONSTANTS.PCHAT_LINK .. ":"
 
         --restore currently logegd in account history
         if db.LineStrings then
 
             local addHistoryRestoredPrefix = db.addHistoryRestoredPrefix
+            local restoreTimeStamp = GetTimeStamp()
+            local timeBeforeRestoreSeconds = db.timeBeforeRestore * 60 * 60
+            local keptLineStrings = {}
+            local sourceLineCount = #db.LineStrings
 
-            local historyIndex = 1
-            local categories = ZO_ChatSystem_GetEventCategoryMappings()
-
-            while historyIndex <= #db.LineStrings do
-                if db.LineStrings[historyIndex] then
-                    local channelToRestore = db.LineStrings[historyIndex].channel
-                    --if channelToRestore == CONSTANTS.PCHAT_CHANNEL_SAY then channelToRestore = CHAT_CHANNEL_SAY end
-                    channelToRestore = mapPChatChannelToChatChannel(channelToRestore)
-
+            for sourceIndex = 1, sourceLineCount do
+                local lineData = db.LineStrings[sourceIndex]
+                if lineData then
+                    local channelToRestore = mapPChatChannelToChatChannel(lineData.channel)
+                    local dropLine = false
                     if channelToRestore == CHAT_CHANNEL_SYSTEM and not db.restoreSystem then
-                        table.remove(db.LineStrings, historyIndex)
-                        db.lineNumber = db.lineNumber - 1
-                        historyIndex = historyIndex - 1
+                        dropLine = true
                     elseif channelToRestore ~= CHAT_CHANNEL_SYSTEM and db.restoreSystemOnly then
-                        table.remove(db.LineStrings, historyIndex)
-                        db.lineNumber = db.lineNumber - 1
-                        historyIndex = historyIndex - 1
+                        dropLine = true
                     elseif (channelToRestore == CHAT_CHANNEL_WHISPER or channelToRestore == CHAT_CHANNEL_WHISPER_SENT) and not db.restoreWhisps then
-                        table.remove(db.LineStrings, historyIndex)
-                        db.lineNumber = db.lineNumber - 1
-                        historyIndex = historyIndex - 1
+                        dropLine = true
                     else
-
-                        local category = categories[EVENT_CHAT_MESSAGE_CHANNEL][channelToRestore]
-                        local charId = GetCurrentCharacterId()
-
-                        --Prevent the whisper notifications because of history restored messages
-                        if db.notifyIM and db.doNotNotifyOnRestoredWhisperFromHistory == true and (channelToRestore == CHAT_CHANNEL_WHISPER or channelToRestore == CHAT_CHANNEL_WHISPER_SENT) then
-                            pChatData.preventWhisperNotificationsFromHistory = true
+                        local rawTimestamp = lineData.rawTimestamp
+                        if not rawTimestamp or (restoreTimeStamp - rawTimestamp) >= timeBeforeRestoreSeconds or rawTimestamp >= restoreTimeStamp then
+                            dropLine = true
                         end
-
-                        local timeStamp = GetTimeStamp()
-                        if db.LineStrings[historyIndex] and db.LineStrings[historyIndex].rawTimestamp and timeStamp - db.LineStrings[historyIndex].rawTimestamp < db.timeBeforeRestore * 60 * 60 and db.LineStrings[historyIndex].rawTimestamp < timeStamp then
-                            lastInsertionWas = math.max(lastInsertionWas, db.LineStrings[historyIndex].rawTimestamp)
-                            for containerIndex=1, #ChatSys.containers do
-                                for tabIndex=1, #ChatSys.containers[containerIndex].windows do
-                                    if IsChatContainerTabCategoryEnabled(ChatSys.containers[containerIndex].id, tabIndex, category) then
-                                        if not db.chatConfSync[charId].tabs[tabIndex].notBefore or db.LineStrings[historyIndex].rawTimestamp > db.chatConfSync[charId].tabs[tabIndex].notBefore then
-                                            local restoredChatRawText = db.LineStrings[historyIndex].rawValue
-                                            if restoredChatRawText and restoredChatRawText ~= "" then
-                                                if addHistoryRestoredPrefix == true then
-                                                    --If the message was restored from history then add a prefix [H] (for history) to it!
-                                                    restoredChatRawText = restoredPrefix .. restoredChatRawText
-                                                end
-                                                ChatSys.containers[containerIndex]:AddEventMessageToWindow(ChatSys.containers[containerIndex].windows[tabIndex], pChat.AddLinkHandler(restoredChatRawText, channelToRestore, historyIndex), category)
-                                                -- TODO why is this commented out?
-                                                --else
-                                                --    --DEBUG: Add SavedVariables entries for erroneous history entries (without rawValue text etc.)
-                                                --    local restoreError = ""
-                                                --    if restoredChatRawText and restoredChatRawText == "" then
-                                                --        --logger:Warn("restoredChatRawText is missing! HistoryIndex:", historyIndex)
-                                                --        restoreError = "rawText was missing"
-                                                --    else
-                                                --        --logger:Warn("restoredChatRawText is empty! HistoryIndex:", historyIndex)
-                                                --        restoreError = "rawText was empty"
-                                                --    end
-                                                --    db.wrongRestoredHistoryIndices = db.wrongRestoredHistoryIndices or {}
-                                                --    db.wrongRestoredHistoryIndices[historyIndex] = db.LineStrings[historyIndex]
-                                                --    db.wrongRestoredHistoryIndices[historyIndex].restoreError = restoreError
-                                            end
-                                        end
-                                    end
-                                end
-                            end
-                        else
-                            table.remove(db.LineStrings, historyIndex)
-                            db.lineNumber = db.lineNumber - 1
-                            historyIndex = historyIndex - 1
-                        end
-
+                    end
+                    if not dropLine then
+                        keptLineStrings[#keptLineStrings + 1] = lineData
                     end
                 end
-                historyIndex = historyIndex + 1
+            end
+
+            db.LineStrings = keptLineStrings
+            db.lineNumber = #keptLineStrings + 1
+
+            local characterId = GetCurrentCharacterId()
+            local characterChatConfig = db.chatConfSync[characterId]
+            local characterTabs = characterChatConfig and characterChatConfig.tabs
+            local categories = ZO_ChatSystem_GetEventCategoryMappings()
+            local eventCategories = categories[EVENT_CHAT_MESSAGE_CHANNEL]
+            local windowsByCategory = {}
+            local numChatCategories = GetNumChatCategories()
+            local containerCount = #ChatSys.containers
+
+            for containerIndex = 1, containerCount do
+                local chatContainer = ChatSys.containers[containerIndex]
+                local windowCount = #chatContainer.windows
+                for tabIndex = 1, windowCount do
+                    local tabConfig = characterTabs and characterTabs[tabIndex]
+                    local notBefore = tabConfig and tabConfig.notBefore
+                    for categoryIndex = 1, numChatCategories do
+                        if IsChatContainerTabCategoryEnabled(chatContainer.id, tabIndex, categoryIndex) then
+                            local categoryWindows = windowsByCategory[categoryIndex]
+                            if not categoryWindows then
+                                categoryWindows = {}
+                                windowsByCategory[categoryIndex] = categoryWindows
+                            end
+                            categoryWindows[#categoryWindows + 1] = {
+                                container = chatContainer,
+                                window = chatContainer.windows[tabIndex],
+                                notBefore = notBefore,
+                            }
+                        end
+                    end
+                end
+            end
+
+            local function GetRestoredDisplayText(lineData, historyIndex, channelToRestore)
+                local displayedText = lineData.rawDisplayed
+                if type(displayedText) ~= "string" or displayedText == "" then
+                    local restoredChatRawText = lineData.rawValue
+                    if not restoredChatRawText or restoredChatRawText == "" then
+                        return nil
+                    end
+                    displayedText = pChat.AddLinkHandler(restoredChatRawText, channelToRestore, historyIndex)
+                else
+                    displayedText = string.gsub(displayedText, pchatLinkPattern, pchatLinkPrefix .. historyIndex .. ":")
+                end
+                if not displayedText or displayedText == "" then
+                    return nil
+                end
+                if addHistoryRestoredPrefix == true then
+                    displayedText = restoredPrefix .. displayedText
+                end
+                return displayedText
+            end
+
+            local originalSyncScrollToBuffer = SharedChatContainer.SyncScrollToBuffer
+            local function SkipSyncScrollToBuffer()
+            end
+            SharedChatContainer.SyncScrollToBuffer = SkipSyncScrollToBuffer
+
+            local keptCount = #db.LineStrings
+            for historyIndex = 1, keptCount do
+                local lineData = db.LineStrings[historyIndex]
+                local channelToRestore = mapPChatChannelToChatChannel(lineData.channel)
+                local rawTimestamp = lineData.rawTimestamp
+                lastInsertionWas = math.max(lastInsertionWas, rawTimestamp)
+
+                --Prevent the whisper notifications because of history restored messages
+                if db.notifyIM and db.doNotNotifyOnRestoredWhisperFromHistory == true and (channelToRestore == CHAT_CHANNEL_WHISPER or channelToRestore == CHAT_CHANNEL_WHISPER_SENT) then
+                    pChatData.preventWhisperNotificationsFromHistory = true
+                end
+
+                local category = eventCategories and eventCategories[channelToRestore]
+                local categoryWindows = category and windowsByCategory[category]
+                if categoryWindows then
+                    local displayedText = GetRestoredDisplayText(lineData, historyIndex, channelToRestore)
+                    if displayedText then
+                        local targetCount = #categoryWindows
+                        for targetIndex = 1, targetCount do
+                            local targetWindow = categoryWindows[targetIndex]
+                            if not targetWindow.notBefore or rawTimestamp > targetWindow.notBefore then
+                                targetWindow.container:AddEventMessageToWindow(targetWindow.window, displayedText, category)
+                            end
+                        end
+                    end
+                end
+            end
+
+            SharedChatContainer.SyncScrollToBuffer = originalSyncScrollToBuffer
+            for containerIndex = 1, containerCount do
+                ChatSys.containers[containerIndex]:SyncScrollToBuffer()
             end
 
             local PRESSED = 1
