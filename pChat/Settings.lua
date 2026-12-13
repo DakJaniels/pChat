@@ -1930,7 +1930,7 @@ function pChat.InitializeSettings()
 								db.notifyIMIndex = newIndexValue
 								local soundName = pChat.sounds[newIndexValue]
 								if newIndexValue ~= 1 then
-									if soundName and SOUNDS and SOUNDS[soundName] then
+									if soundName and SOUNDS[soundName] then
 										PlaySound(SOUNDS[soundName])
 									end
 								end

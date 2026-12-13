@@ -1601,7 +1601,6 @@ function ChatCopyOptions:SetSearchEditBoxValue(editBoxControl, searchTerm)
 end
 
 function ChatCopyOptions:OnSearchEditBoxContextMenu(editBoxControl, shift, ctrl, alt, command)
-    if LibCustomMenu == nil then return end
     local selfVar = self
     local searchHistory = pChat.db.chatSearchHistory
     local doShowMenu = false
@@ -1803,7 +1802,7 @@ function ChatCopyOptions:SetCurrentChannelSelections(container, chatTabIndex, ch
 --d(">button: " ..tos(button:GetName()))
         if not ZO_CheckButton_IsChecked(button) then
             if chatChannel == nil then
-                local chatChannelIsEnabeldAtChatTab = IsChatContainerTabCategoryEnabled(container.id, chatTabIndex, button.channels[1]) or false
+                local chatChannelIsEnabeldAtChatTab = IsChatContainerTabCategoryEnabled(container.id, chatTabIndex, button.channels[1])
 --d(">chatTabIndex: " ..tos(chatTabIndex) .. ", chatChannel1AtTab: " ..tos(button.channels[1]) .."->" ..tos(chatChannelIsEnabeldAtChatTab))
                 self.filteredChannels[button] = self.filteredChannels[button] or chatChannelIsEnabeldAtChatTab
             else
@@ -1812,7 +1811,7 @@ function ChatCopyOptions:SetCurrentChannelSelections(container, chatTabIndex, ch
                 for _, chatCategoryAtCheckbox in ipairs(button.channels) do
                     local chatChannelCategoryIsEnabledAtChatTab = false
                     if chatCategoryToCheck == chatCategoryAtCheckbox then
-                        chatChannelCategoryIsEnabledAtChatTab = IsChatContainerTabCategoryEnabled(container.id, chatTabIndex, chatCategoryToCheck) or false
+                        chatChannelCategoryIsEnabledAtChatTab = IsChatContainerTabCategoryEnabled(container.id, chatTabIndex, chatCategoryToCheck)
 --d(">category equals cboxCategory ->" ..tos(chatChannelCategoryIsEnabledAtChatTab))
                     end
 --d(">category: toCompare/WithCheckBox: " ..tos(chatCategoryToCheck) .. "/" ..tos(chatCategoryAtCheckbox) .."->" ..tos(chatChannelCategoryIsEnabledAtChatTab))

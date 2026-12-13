@@ -60,11 +60,8 @@ local ChatSys = CONSTANTS.CHAT_SYSTEM
         return true
     end
     ]]
-    if KEYBINDINGS_MANAGER ~= nil and KEYBINDINGS_MANAGER.SetChordingAlwaysEnabled then --260121 API101049 #38 renamed to with S
-        KEYBINDINGS_MANAGER:SetChordingAlwaysEnabled(true)
-    else
-        KEYBINDING_MANAGER:SetChordingAlwaysEnabled(true) --Older API101048 etc.
-    end
+    --260121 API101049 #38 renamed to KEYBINDINGS_MANAGER (with S)
+    KEYBINDINGS_MANAGER:SetChordingAlwaysEnabled(true)
 
     ---------------------------------
     -- Whisper --
@@ -175,7 +172,7 @@ local ChatSys = CONSTANTS.CHAT_SYSTEM
 
     -- Also called by bindings
     function pChat_ShowAutoMsg()
-        if LibMainMenu2 and pChat and pChat.MENU_CATEGORY_PCHAT then
+        if pChat.MENU_CATEGORY_PCHAT then
             LibMainMenu2:ToggleCategory(pChat.MENU_CATEGORY_PCHAT)
         end
     end

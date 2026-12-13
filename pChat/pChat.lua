@@ -209,16 +209,14 @@ local function PrepareVars()
 
     --Update the available sounds from the game
     pChat.sounds = {}
-    if SOUNDS then
-        for soundName, _ in pairs(SOUNDS) do
-            if soundName ~= "NONE" then
-                table.insert(pChat.sounds, soundName)
-            end
+    for soundName, _ in pairs(SOUNDS) do
+        if soundName ~= "NONE" then
+            table.insert(pChat.sounds, soundName)
         end
-        if #pChat.sounds > 0 then
-            table.sort(pChat.sounds)
-            table.insert(pChat.sounds, 1, "NONE")
-        end
+    end
+    if #pChat.sounds > 0 then
+        table.sort(pChat.sounds)
+        table.insert(pChat.sounds, 1, "NONE")
     end
 end
 

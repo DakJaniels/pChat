@@ -477,14 +477,12 @@ function pChat.InitializeChatConfig()
                 --end
 
                 -- Colors
-                if GetChatCategoryColor and SetChatCategoryColor then
-                    for _, category in ipairs (chatCategories) do
-                        if not chatConfSyncForCharId.colors[category] then
-                            local r, g, b = GetChatCategoryColor(category)
-                            chatConfSyncForCharId.colors[category] = { red = r, green = g, blue = b }
-                        end
-                        SetChatCategoryColor(category, chatConfSyncForCharId.colors[category].red, chatConfSyncForCharId.colors[category].green, chatConfSyncForCharId.colors[category].blue)
+                for _, category in ipairs (chatCategories) do
+                    if not chatConfSyncForCharId.colors[category] then
+                        local r, g, b = GetChatCategoryColor(category)
+                        chatConfSyncForCharId.colors[category] = { red = r, green = g, blue = b }
                     end
+                    SetChatCategoryColor(category, chatConfSyncForCharId.colors[category].red, chatConfSyncForCharId.colors[category].green, chatConfSyncForCharId.colors[category].blue)
                 end
 
                 -- Font Size

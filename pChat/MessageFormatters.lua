@@ -1008,7 +1008,7 @@ function pChat.InitializeMessageFormatters()
 
             --PlaySound
             local notifyImSoundIndex = db.notifyIMIndex
-            if SOUNDS and PlaySound and notifyImSoundIndex and pChat.sounds then
+            if notifyImSoundIndex and pChat.sounds then
                 local soundName = pChat.sounds[notifyImSoundIndex]
                 if soundName and SOUNDS[soundName] then
                     PlaySound(SOUNDS[soundName])
