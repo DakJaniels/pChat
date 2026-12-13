@@ -2694,9 +2694,24 @@ function pChat.InitializeSettings()
 
 	--Migrate old character name SavedVariables to new unique characterId structures
 	local function migrateToCharacterIdSavedVars()
-		logger:Debug("MigrateSavedVars - ChatConfSync")
 		--Chat configuration synchronization was moved from characterNames as table key in table db.chatConfSync
 		--to characterId -> Attention: The charId is a String as well so one needs to change it to a number
+		if db.chatConfSync == nil then
+			return
+		end
+
+		local needsCharacterNameMigration = false
+		for characterKey, _ in pairs(db.chatConfSync) do
+			if characterKey and characterKey ~= "" and characterKey ~= CONSTANTS.chatConfigSyncLastChar and type(tonumber(characterKey)) ~= "number" then
+				needsCharacterNameMigration = true
+				break
+			end
+		end
+		if not needsCharacterNameMigration then
+			return
+		end
+
+		logger:Debug("MigrateSavedVars - ChatConfSync")
 		local newChatConfSync = {}
 		if db.chatConfSync ~= nil then
 			local charName2Id = pChat.characterNameRaw2Id
