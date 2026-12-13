@@ -207,7 +207,7 @@ function cm.cm_convertHexToRGBAPacked(colourString)
 end
 
 function cm.cm_split(text)
-	local buf, quoted
+	local quoteParts, quoted
 	local spat, epat = [=[^(['"])]=], [=[(['"])$]=]
 
 	local retval = {}
@@ -216,16 +216,18 @@ function cm.cm_split(text)
 		local equoted = str:match(epat)
 		local escaped = str:match([=[(\*)['"]$]=])
 		if squoted and not quoted and not equoted then
-			buf, quoted = str, squoted
-		elseif buf and equoted == quoted and #escaped % 2 == 0 then
-			str, buf, quoted = buf .. ' ' .. str, nil, nil
-		elseif buf then
-			buf = buf .. ' ' .. str
+			quoteParts, quoted = { str }, squoted
+		elseif quoteParts and equoted == quoted and #escaped % 2 == 0 then
+			quoteParts[#quoteParts + 1] = str
+			str = tcon(quoteParts, " ")
+			quoteParts, quoted = nil, nil
+		elseif quoteParts then
+			quoteParts[#quoteParts + 1] = str
 		end
-		if not buf then tins(retval, (str:gsub(spat,""):gsub(epat,""))) end
+		if not quoteParts then tins(retval, (str:gsub(spat,""):gsub(epat,""))) end
 	end
-	if buf then 
-		return { [1] = "Missing matching quote for "..buf } 
+	if quoteParts then
+		return { [1] = "Missing matching quote for " .. tcon(quoteParts, " ") }
 	else
 		return retval
 	end

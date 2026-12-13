@@ -577,27 +577,18 @@ local function CopyDiscussion(chanNumber, numLine)
 
     ZO_ClearTable(pChat_searchUIMasterList)
 
-    local stringToCopy = ""
-    for k, lineData in ipairs(db.LineStrings) do
-        --local lineData = db.LineStrings[k]
+    local linesToCopy = {}
+    for _, lineData in ipairs(db.LineStrings) do
         local textToCopy = lineData.rawLine
         if textToCopy ~= nil then
             local wasAdded = false
             if numChanCode == CHAT_CHANNEL_WHISPER then -- or numChanCode == CHAT_CHANNEL_WHISPER_SENT then
                 if lineData.channel == CHAT_CHANNEL_WHISPER or lineData.channel == CHAT_CHANNEL_WHISPER_SENT then
-                    if stringToCopy == "" then
-                        stringToCopy = tostring(textToCopy)
-                    else
-                        stringToCopy = stringToCopy .. "\r\n" .. tostring(textToCopy)
-                    end
+                    linesToCopy[#linesToCopy + 1] = tostring(textToCopy)
                     wasAdded = true
                 end
             elseif lineData.channel == numChanCode then
-                if stringToCopy == "" then
-                    stringToCopy = tostring(textToCopy)
-                else
-                    stringToCopy = stringToCopy .. "\r\n" .. tostring(textToCopy)
-                end
+                linesToCopy[#linesToCopy + 1] = tostring(textToCopy)
                 wasAdded = true
             end
             if wasAdded == true then
@@ -606,6 +597,7 @@ local function CopyDiscussion(chanNumber, numLine)
             end
         end
     end
+    local stringToCopy = table.concat(linesToCopy, "\r\n")
 
 --pChat._debugSearchUIMasterList = pChat_searchUIMasterList
 
@@ -646,15 +638,14 @@ local function CopyWholeChat(updateShownDialog)
     local db = getDBByAccountName()
 
     chatCatgoriesEnabledTable = {}
-    local filteredStringCopy = ""
+    local filteredLines = {}
     local pChatData = pChat.pChatData
     local chatChannelsToFilter = pChatData.chatChannelsToFilter
 
     ZO_ClearTable(pChat_searchUIMasterList)
 
-    for k, data in ipairs(db.LineStrings) do
-        local doAddLine = (updateShownDialog == true or isChatCategoryEnabledInAnyChatTab(data.channel)) or false
-        local lineData = db.LineStrings[k]
+    for _, lineData in ipairs(db.LineStrings) do
+        local doAddLine = (updateShownDialog == true or isChatCategoryEnabledInAnyChatTab(lineData.channel)) or false
         if updateShownDialog == true and chatChannelsToFilter then
             doAddLine = false
             local lineDataChannel = lineData.channel
@@ -669,16 +660,13 @@ local function CopyWholeChat(updateShownDialog)
         if doAddLine == true then
             local textToCopy = lineData.rawLine
             if textToCopy ~= nil then
-                if filteredStringCopy == "" then
-                    filteredStringCopy = tostring(textToCopy)
-                else
-                    filteredStringCopy = filteredStringCopy .. "\r\n" .. tostring(textToCopy)
-                end
+                filteredLines[#filteredLines + 1] = tostring(textToCopy)
                 --Build the masterList for the search UI ZO_SortFilterList -> Based on the text to copy (all lines!)
                 pChat_searchUIMasterList[#pChat_searchUIMasterList + 1] = lineData
             end
         end
     end
+    local filteredStringCopy = table.concat(filteredLines, "\r\n")
 --pChat._debugSearchUIMasterList = pChat_searchUIMasterList
     if filteredStringCopy then
         if updateShownDialog == true then

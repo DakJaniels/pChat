@@ -273,6 +273,7 @@ function pChat.InitializeMessageFormatters()
         -- LinkHandle does not handle text > 106 chars, so we need to split
         if textLen > MAX_LEN then
 
+            local linkParts = {}
             local splittedStart = 1
             local splits = 1
             local needToSplit = true
@@ -319,19 +320,20 @@ function pChat.InitializeMessageFormatters()
                     end
 
                     splittedStart = splittedEnd + 1
-                    newText = newText .. strfor("|H1:%s:%s:%s|h%s|h", CONSTANTS.PCHAT_LINK, numLine, chanCode, splittedString)
+                    linkParts[#linkParts + 1] = strfor("|H1:%s:%s:%s|h%s|h", CONSTANTS.PCHAT_LINK, numLine, chanCode, splittedString)
                     splits = splits + 1
 
                 else
                     splittedString = text:sub(splittedStart)
                     local textSplittedlen = splittedString:len()
                     if textSplittedlen > 0 then
-                        newText = newText .. strfor("|H1:%s:%s:%s|h%s|h", CONSTANTS.PCHAT_LINK, numLine, chanCode, splittedString)
+                        linkParts[#linkParts + 1] = strfor("|H1:%s:%s:%s|h%s|h", CONSTANTS.PCHAT_LINK, numLine, chanCode, splittedString)
                     end
                     needToSplit = false
                 end
 
             end
+            newText = table.concat(linkParts)
         else
             -- When dumping back, the "from" section is sent here. It will add handler to spaces. prevent it to avoid an uneeded increase of the message.
             if not (text == " " or text == ": ") then
@@ -357,7 +359,7 @@ function pChat.InitializeMessageFormatters()
         local startNoColor = 1
         local textLinked = ""
         local preventLoopsCol = 0
-        local handledText = ""
+        local handledTextParts = {}
 
         while stillToParse do
 
@@ -384,7 +386,7 @@ function pChat.InitializeMessageFormatters()
                 -- MultiCRLF is handled in .addLinkHandler()
 
                 textLinked = SplitTextForLinkHandler(textToCheck, numLine, chanCode)
-                handledText = handledText .. textLinked
+                handledTextParts[#handledTextParts + 1] = textLinked
 
                 -- No need to parse after
                 stillToParse = false
@@ -394,7 +396,7 @@ function pChat.InitializeMessageFormatters()
                 -- Link is at the begginning of the string
                 if startpos == 1 then
                     -- New text is (only handler because its at the pos 1)
-                    handledText = handledText .. textToCheck:sub(startpos, endpos)
+                    handledTextParts[#handledTextParts + 1] = textToCheck:sub(startpos, endpos)
 
                     -- Do we need to continue ?
                     if endpos == noColorlen then
@@ -417,8 +419,8 @@ function pChat.InitializeMessageFormatters()
                     textLinked = SplitTextForLinkHandler(textToHandle, numLine, chanCode)
 
                     -- New text is handledText + (textLinked .. LinkHandler)
-                    handledText = handledText .. textLinked
-                    handledText = handledText .. textToCheck:sub(startpos, endpos)
+                    handledTextParts[#handledTextParts + 1] = textLinked
+                    handledTextParts[#handledTextParts + 1] = textToCheck:sub(startpos, endpos)
 
                     -- Do we need to continue ?
                     if endpos == noColorlen then
@@ -435,7 +437,7 @@ function pChat.InitializeMessageFormatters()
             end
         end
 
-        return handledText
+        return table.concat(handledTextParts)
 
     end
 
@@ -450,7 +452,7 @@ function pChat.InitializeMessageFormatters()
         local startNoDDS = 1
         local textLinked = ""
         local preventLoopsDDS = 0
-        local textTReformated = ""
+        local reformattedTextParts = {}
 
         -- Seems the "|" are truncated from the link when send to chatsystem (they're needed for build link, but the output does not include them)
 
@@ -476,7 +478,7 @@ function pChat.InitializeMessageFormatters()
 
                 textLinked = AddLinkHandlerToStringWithoutDDS(textToCheck, numLine, chanCode)
 
-                textTReformated = textTReformated .. textLinked
+                reformattedTextParts[#reformattedTextParts + 1] = textLinked
 
                 -- No need to parse after
                 stillToParseDDS = false
@@ -487,7 +489,7 @@ function pChat.InitializeMessageFormatters()
                 if startpos == 1 then
 
                     -- New text is (only DDS because its at the pos 1)
-                    textTReformated = textTReformated .. textToCheck:sub(startpos, endpos)
+                    reformattedTextParts[#reformattedTextParts + 1] = textToCheck:sub(startpos, endpos)
 
                     -- Do we need to continue ?
                     if endpos == noDDSlen then
@@ -509,9 +511,9 @@ function pChat.InitializeMessageFormatters()
                     textLinked = AddLinkHandlerToStringWithoutDDS(textToHandle, numLine, chanCode)
 
                     -- New text is formattedText + (textLinked .. DDS)
-                    textTReformated = textTReformated .. textLinked
+                    reformattedTextParts[#reformattedTextParts + 1] = textLinked
 
-                    textTReformated = textTReformated .. textToCheck:sub(startpos, endpos)
+                    reformattedTextParts[#reformattedTextParts + 1] = textToCheck:sub(startpos, endpos)
 
                     -- Do we need to continue ?
                     if endpos == noDDSlen then
@@ -528,7 +530,7 @@ function pChat.InitializeMessageFormatters()
             end
         end
 
-        return textTReformated
+        return table.concat(reformattedTextParts)
 
     end
 
@@ -641,7 +643,7 @@ function pChat.InitializeMessageFormatters()
         local preventLoops = 0
         local maxLoops = 100 -- This is the max count of items you can deconstruct at a time as well, so in theory, you could use MAX_ITEM_SLOTS_PER_DECONSTRUCTION as the constant here.
         local colorizedText = true
-        local newText = ""
+        local newTextParts = {}
 
         -- Add safety check for empty or invalid input
         if not rawText or rawTextlen == 0 then
@@ -654,7 +656,7 @@ function pChat.InitializeMessageFormatters()
                 -- If we hit the limit, return the remaining text as-is
                 if start <= rawTextlen then
                     local remaining = strsub(rawText, start)
-                    newText = newText .. remaining
+                    newTextParts[#newTextParts + 1] = remaining
                 end
                 logger:Debug(strfor("Hit loop prevention limit at position %d of %d while processing message: %s", start, rawTextlen, strsub(text, 1, 100) .. "..."))
                 stillToParseCol = false
@@ -670,7 +672,7 @@ function pChat.InitializeMessageFormatters()
                 startColortag = ""
                 textToCheck = strsub(rawText, start)
                 stillToParseCol = false
-                newText = newText .. AddLinkHandlerToString(textToCheck, numLine, chanCode)
+                newTextParts[#newTextParts + 1] = AddLinkHandlerToString(textToCheck, numLine, chanCode)
             else
                 -- Add safety check for malformed color tags
                 if endcol and endcol <= rawTextlen then
@@ -681,7 +683,7 @@ function pChat.InitializeMessageFormatters()
                         textToCheck = strsub(rawText, (startcol + 8), (endcol - 2))
                         -- Change our start -> pos of (.-)
                         start = endcol + 1
-                        newText = newText .. startColortag .. AddLinkHandlerToString(textToCheck, numLine, chanCode) .. "|r"
+                        newTextParts[#newTextParts + 1] = startColortag .. AddLinkHandlerToString(textToCheck, numLine, chanCode) .. "|r"
 
                         -- Do we need to continue ?
                         if endcol == rawTextlen then
@@ -693,18 +695,18 @@ function pChat.InitializeMessageFormatters()
                         textToCheck = strsub(rawText, start, startcol - 1)
                         start = startcol
                         -- Tag color found but need to check some strings before
-                        newText = newText .. AddLinkHandlerToString(textToCheck, numLine, chanCode)
+                        newTextParts[#newTextParts + 1] = AddLinkHandlerToString(textToCheck, numLine, chanCode)
                     end
                 else
                     -- Handle malformed tags by treating remaining text as non-colored
                     textToCheck = strsub(rawText, start)
                     stillToParseCol = false
-                    newText = newText .. AddLinkHandlerToString(textToCheck, numLine, chanCode)
+                    newTextParts[#newTextParts + 1] = AddLinkHandlerToString(textToCheck, numLine, chanCode)
                 end
             end
         end
 
-        return newText
+        return table.concat(newTextParts)
     end
 
 
@@ -746,7 +748,7 @@ function pChat.InitializeMessageFormatters()
                 formattedText = AddLinkHandlerToLine(text, chanCode, numLine)
             else
                 local lines = {zo_strsplit("\n", crtext)}
-                local first = true
+                local formattedLines = {}
                 --local strippedLine
                 local nunmRows = 0
 
@@ -755,12 +757,7 @@ function pChat.InitializeMessageFormatters()
                     -- Only if there something to display
                     if strlen(line) > 0 then
 
-                        if first then
-                            formattedText = AddLinkHandlerToLine(line, chanCode, numLine)
-                            first = false
-                        else
-                            formattedText = formattedText .. "\n" .. AddLinkHandlerToLine(line, chanCode, numLine)
-                        end
+                        formattedLines[#formattedLines + 1] = AddLinkHandlerToLine(line, chanCode, numLine)
 
                         if nunmRows > 10 then
                             logger:Warn("triggered 10 packed lines with text:", text)
@@ -772,6 +769,7 @@ function pChat.InitializeMessageFormatters()
                     end
 
                 end
+                formattedText = table.concat(formattedLines, "\n")
 
             end
         else
