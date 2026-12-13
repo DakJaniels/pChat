@@ -223,7 +223,7 @@ local function GetAccountAndCharacterNameFromLine(numLine, chatChannel)
             accountName = rawFrom
         end
     end
---d(">RAWFROM: " .. tostring(rawFrom) .. ", characterName: " ..tostring(characterName) ..", accountName: " ..tostring(accountName))
+--d(">RAWFROM: " .. tos(rawFrom) .. ", characterName: " ..tos(characterName) ..", accountName: " ..tos(accountName))
 
 --------------------------------------------------------------------------------------------------------------------
 --- Get the @account and character name from caht line (respecting ESO and pChat settings - how is it currently setup at that chat channel)
@@ -233,36 +233,36 @@ local function GetAccountAndCharacterNameFromLine(numLine, chatChannel)
     local rawValue = lineData.rawValue
     if rawValue ~= nil then
         local characterPosStart, characterPosEnd = strfin(rawValue, characterFindPattern)
---d(">CHAR characterPosStart: " .. tostring(characterPosStart) .. ", characterPosEnd: " ..tostring(characterPosEnd) ..", rawValue: " ..tostring(rawValue))
+--d(">CHAR characterPosStart: " .. tos(characterPosStart) .. ", characterPosEnd: " ..tos(characterPosEnd) ..", rawValue: " ..tos(rawValue))
         if characterPosStart ~= nil and characterPosEnd ~= nil then
             local startPos = characterPosStart + 12 -- after the :character:
             local startPosCharNameReal = string.find(rawValue, "%|h", startPos)
             if startPosCharNameReal ~= nil then
                 local endPos = characterPosEnd - 3 --before the |h:
                 accountAndMaybeCharName = string.sub(rawValue, startPosCharNameReal + 2, endPos)
---d(">CHARACTER startPos: " .. tostring(startPos) .. ", endPos: " ..tostring(endPos) ..", accountAndMaybeCharName: " ..tostring(accountAndMaybeCharName))
+--d(">CHARACTER startPos: " .. tos(startPos) .. ", endPos: " ..tos(endPos) ..", accountAndMaybeCharName: " ..tos(accountAndMaybeCharName))
             end
        end
 
         if accountAndMaybeCharName == nil then
             local accountPosStart, accountPosEnd = strfin(rawValue, accountFindPattern)
---d(">ACCOUNT accountPosStart: " .. tostring(accountPosStart) .. ", accountPosEnd: " ..tostring(accountPosEnd) ..", rawValue: " ..tostring(rawValue))
+--d(">ACCOUNT accountPosStart: " .. tos(accountPosStart) .. ", accountPosEnd: " ..tos(accountPosEnd) ..", rawValue: " ..tos(rawValue))
             if accountPosStart ~= nil and accountPosEnd ~= nil then
                 local startPos = strfin(rawValue, "%|h%@", accountPosStart + 12) -- after the :display:
                 local endPos = accountPosEnd - 3 --before the |h:
                 accountAndMaybeCharName = strsub(rawValue, startPos + 2, endPos)
-                --d(">ACCOUNT startPos: " .. tostring(startPos) .. ", endPos: " ..tostring(endPos) ..", accountAndMaybeCharName: " ..tostring(accountAndMaybeCharName))
+                --d(">ACCOUNT startPos: " .. tos(startPos) .. ", endPos: " ..tos(endPos) ..", accountAndMaybeCharName: " ..tos(accountAndMaybeCharName))
             else
                 --Charactername@AccountName
                 --"|H0:display:@Baertram|hZaubärbuch@Baertram|h: |r|cc3f0c2test6|r"
                 accountPosStart, accountPosEnd = strfin(rawValue, accountFindPattern2)
---d(">ACCOUNT accountPosStart2: " .. tostring(accountPosStart) .. ", accountPosEnd2: " ..tostring(accountPosEnd) ..", rawValue: " ..tostring(rawValue))
+--d(">ACCOUNT accountPosStart2: " .. tos(accountPosStart) .. ", accountPosEnd2: " ..tos(accountPosEnd) ..", rawValue: " ..tos(rawValue))
                 if accountPosStart ~= nil and accountPosEnd ~= nil then
                     local startPos = strfin(rawValue, "%|h.*%@.*%|h%:", accountPosStart + 12) -- after the :display:
                     --local subString = strsub(rawValue, startPos)
                     local endPos = strfin(rawValue, "%|h%:", startPos) --find the |h:
                     accountAndMaybeCharName = strsub(rawValue, startPos + 2, endPos - 1)
---d(">ACCOUNT startPos2: " .. tostring(startPos) .. ", endPos2: " ..tostring(endPos) ..", accountAndMaybeCharName: " ..tostring(accountAndMaybeCharName))
+--d(">ACCOUNT startPos2: " .. tos(startPos) .. ", endPos2: " ..tos(endPos) ..", accountAndMaybeCharName: " ..tos(accountAndMaybeCharName))
                 end
             end
         end
@@ -293,7 +293,7 @@ local function GetAccountAndCharacterNameFromLine(numLine, chatChannel)
                     end
                 end
             end
---d(">>>currentSettingOfFormatNameVar: " ..tostring(currentSettingOfFormatNameVar))
+--d(">>>currentSettingOfFormatNameVar: " ..tos(currentSettingOfFormatNameVar))
             if currentSettingOfFormatNameVar ~= nil then
                 --[[
                 --currentSettingOfFormatNameVar contains 1, 2, 3, 4 -> pointing to the formatetr strings in PCHAT_FORMATCHOICE1 to 4 then
@@ -315,11 +315,11 @@ local function GetAccountAndCharacterNameFromLine(numLine, chatChannel)
                 elseif currentSettingOfFormatNameVar == 4 then
                     separatorChar = "/"
                 end
---d(">>>separatorChar: " ..tostring(separatorChar) ..", accountNamePart: " ..tostring(accountNamePart) .. ", characterNamePart: " ..tostring(characterNamePart))
+--d(">>>separatorChar: " ..tos(separatorChar) ..", accountNamePart: " ..tos(accountNamePart) .. ", characterNamePart: " ..tos(characterNamePart))
 
                 if separatorChar ~= nil then
                     local separatorPos = strfin(accountAndMaybeCharName, separatorChar)
---d(">>>separatorPos: " ..tostring(separatorPos))
+--d(">>>separatorPos: " ..tos(separatorPos))
                     if separatorPos ~= nil then
                         --PCHAT_FORMATCHOICE3 = "Character Name@UserID",
                         if currentSettingOfFormatNameVar == 3 then
@@ -333,7 +333,7 @@ local function GetAccountAndCharacterNameFromLine(numLine, chatChannel)
                         end
                     end
                 end
---d(">>>characterNamePart: " ..tostring(characterNamePart) .. "; accountNamePart: " ..tostring(accountNamePart))
+--d(">>>characterNamePart: " ..tos(characterNamePart) .. "; accountNamePart: " ..tos(accountNamePart))
 
                 if accountName == nil and accountNamePart ~= nil then
                     accountName = accountNamePart
@@ -584,11 +584,11 @@ local function CopyDiscussion(chanNumber, numLine)
             local wasAdded = false
             if numChanCode == CHAT_CHANNEL_WHISPER then -- or numChanCode == CHAT_CHANNEL_WHISPER_SENT then
                 if lineData.channel == CHAT_CHANNEL_WHISPER or lineData.channel == CHAT_CHANNEL_WHISPER_SENT then
-                    linesToCopy[#linesToCopy + 1] = tostring(textToCopy)
+                    linesToCopy[#linesToCopy + 1] = tos(textToCopy)
                     wasAdded = true
                 end
             elseif lineData.channel == numChanCode then
-                linesToCopy[#linesToCopy + 1] = tostring(textToCopy)
+                linesToCopy[#linesToCopy + 1] = tos(textToCopy)
                 wasAdded = true
             end
             if wasAdded == true then
@@ -601,7 +601,7 @@ local function CopyDiscussion(chanNumber, numLine)
 
 --pChat._debugSearchUIMasterList = pChat_searchUIMasterList
 
---d(">stringToCopy: " ..tostring(stringToCopy))
+--d(">stringToCopy: " ..tos(stringToCopy))
     pChat_ShowCopyDialog(stringToCopy, numChanCode)
 end
 
@@ -632,7 +632,7 @@ end
 --> Special treatment for CHAT_CHANNEL_SAY (0) -> Is stored internally with CONSTANTS.PCHAT_CHANNEL_SAY (98), so needs
 --> to be read from there in the lines!
 local function CopyWholeChat(updateShownDialog)
---d("[pChat]CopyWholeChat-updateShownDialog: " ..tostring(updateShownDialog))
+--d("[pChat]CopyWholeChat-updateShownDialog: " ..tos(updateShownDialog))
     updateShownDialog = updateShownDialog or false
     --local db = pChat.db
     local db = getDBByAccountName()
@@ -649,7 +649,7 @@ local function CopyWholeChat(updateShownDialog)
         if updateShownDialog == true and chatChannelsToFilter then
             doAddLine = false
             local lineDataChannel = lineData.channel
---d(">lineDataChannel: " ..tostring(lineDataChannel))
+--d(">lineDataChannel: " ..tos(lineDataChannel))
             for chatChannelToFilter, isActive in pairs(chatChannelsToFilter) do
                 if chatChannelToFilter == lineDataChannel and isActive == true then
                     doAddLine = true
@@ -660,7 +660,7 @@ local function CopyWholeChat(updateShownDialog)
         if doAddLine == true then
             local textToCopy = lineData.rawLine
             if textToCopy ~= nil then
-                filteredLines[#filteredLines + 1] = tostring(textToCopy)
+                filteredLines[#filteredLines + 1] = tos(textToCopy)
                 --Build the masterList for the search UI ZO_SortFilterList -> Based on the text to copy (all lines!)
                 pChat_searchUIMasterList[#pChat_searchUIMasterList + 1] = lineData
             end
@@ -1223,7 +1223,7 @@ function ChatCopyOptions:UpdateSearchUI(searchTerm)
     if self.isSearchUIShown == true then
         if searchTerm ~= nil then
             --Set the search edit box for the text to the passed in search value
-            pChatCopyOptionsDialogSearchUIMessageSearchBox:SetText(tostring(searchTerm)) --#30
+            pChatCopyOptionsDialogSearchUIMessageSearchBox:SetText(tos(searchTerm)) --#30
         end
         self.searchUIList:RefreshData()
     end
@@ -1242,7 +1242,7 @@ function ChatCopyOptions:UpdateEditAndButtons()
     local noteNext  = GetControl(control, "NoteNext")
     local noteEdit  = GetControl(control, "NoteEdit")
 
---d("pChat ChatCopyOptions:UpdateEditAndButtons, message: " ..tostring(message))
+--d("pChat ChatCopyOptions:UpdateEditAndButtons, message: " ..tos(message))
 
     if strlen(message) < maxChars then
 --d(">1")
@@ -1321,7 +1321,7 @@ function ChatCopyOptions:Initialize(control)
     local chatChannel = self.chatChannel
     --ShowDiscussion (a specific chat channel only) was called?
     local isShowDiscussion = chatChannel ~= nil
---d("[pChat]ChatCopyOptions:Initialize - chatChannel: " ..tostring(chatChannel))
+--d("[pChat]ChatCopyOptions:Initialize - chatChannel: " ..tos(chatChannel))
     --Uncheck all checkboxes and enable them again
     self:ResetFilterCheckBoxes()
 
@@ -1798,13 +1798,13 @@ function ChatCopyOptions:SetCurrentChannelSelections(container, chatTabIndex, ch
     --Attention: button.channels are the chatCategories not the chatChannels!
     --> As multiple chat tabs are checked: Keep the already checked checkboxes enabled!
     -- If a chatChannel is given as 3rd parameter, only use this one but check all channels assigned to the buttons instead of only the first
---d("pChat SetCurrentChannelSelections-chatTabIndex: " ..tostring(chatTabIndex) ..", chatChannel: " ..tostring(chatChannel) .. ", isShowDiscussion: " ..tostring(isShowDiscussion))
+--d("pChat SetCurrentChannelSelections-chatTabIndex: " ..tos(chatTabIndex) ..", chatChannel: " ..tos(chatChannel) .. ", isShowDiscussion: " ..tos(isShowDiscussion))
     for _, button in ipairs(self.filterButtons) do
---d(">button: " ..tostring(button:GetName()))
+--d(">button: " ..tos(button:GetName()))
         if not ZO_CheckButton_IsChecked(button) then
             if chatChannel == nil then
                 local chatChannelIsEnabeldAtChatTab = IsChatContainerTabCategoryEnabled(container.id, chatTabIndex, button.channels[1]) or false
---d(">chatTabIndex: " ..tostring(chatTabIndex) .. ", chatChannel1AtTab: " ..tostring(button.channels[1]) .."->" ..tostring(chatChannelIsEnabeldAtChatTab))
+--d(">chatTabIndex: " ..tos(chatTabIndex) .. ", chatChannel1AtTab: " ..tos(button.channels[1]) .."->" ..tos(chatChannelIsEnabeldAtChatTab))
                 self.filteredChannels[button] = self.filteredChannels[button] or chatChannelIsEnabeldAtChatTab
             else
                 local chatCategoryToCheck = GetChannelCategoryFromChannel(chatChannel)
@@ -1813,9 +1813,9 @@ function ChatCopyOptions:SetCurrentChannelSelections(container, chatTabIndex, ch
                     local chatChannelCategoryIsEnabledAtChatTab = false
                     if chatCategoryToCheck == chatCategoryAtCheckbox then
                         chatChannelCategoryIsEnabledAtChatTab = IsChatContainerTabCategoryEnabled(container.id, chatTabIndex, chatCategoryToCheck) or false
---d(">category equals cboxCategory ->" ..tostring(chatChannelCategoryIsEnabledAtChatTab))
+--d(">category equals cboxCategory ->" ..tos(chatChannelCategoryIsEnabledAtChatTab))
                     end
---d(">category: toCompare/WithCheckBox: " ..tostring(chatCategoryToCheck) .. "/" ..tostring(chatCategoryAtCheckbox) .."->" ..tostring(chatChannelCategoryIsEnabledAtChatTab))
+--d(">category: toCompare/WithCheckBox: " ..tos(chatCategoryToCheck) .. "/" ..tos(chatCategoryAtCheckbox) .."->" ..tos(chatChannelCategoryIsEnabledAtChatTab))
                     self.filteredChannels[button] = self.filteredChannels[button] or chatChannelCategoryIsEnabledAtChatTab
                 end
             end
@@ -2134,11 +2134,11 @@ end
 --[[
 function pChat_ChatCopyOptionsOnCheckboxToggled(buttonControl, checked)
     if not buttonControl then return end
-    d("pChat, changed checkbox: " ..tostring(buttonControl:GetName() .. ", state: " ..tostring(checked)))
+    d("pChat, changed checkbox: " ..tos(buttonControl:GetName() .. ", state: " ..tos(checked)))
     local channels = buttonControl.channels
     d(">ChatChannels related to checkbox: ")
     for i,channel in ipairs(channels) do
-        d(">>"..tostring(channel))
+        d(">>"..tos(channel))
     end
 end
 ]]
@@ -2168,7 +2168,7 @@ local function changeCopyDialogPage(p_control, newIndex)
     if not p_control then return end
     if not newIndex or newIndex == 0 or newIndex > 1 or newIndex < -1 then return end
     local oldIndex = pChatData.messageTableId
-    local numPages = tostring(#pChatData.messageTable)
+    local numPages = tos(#pChatData.messageTable)
 --d("[pChat]changeCopyDialogPage-newIndex: " ..tos(newIndex) .. ", oldIndex: " ..tos(pChatData.messageTableId) .. "; numPages: " ..tos(numPages))
     pChatData.messageTableId = oldIndex + newIndex
     local messageTableId = pChatData.messageTableId
@@ -2184,12 +2184,12 @@ local function changeCopyDialogPage(p_control, newIndex)
         local prevButtonText, nextButtonText
         --Next button pressed
         if newIndex == 1 then
-            prevButtonText = tostring(oldIndex) .. " / " .. numPages
-            nextButtonText = tostring(messageTableId) .. " / " .. numPages
+            prevButtonText = tos(oldIndex) .. " / " .. numPages
+            nextButtonText = tos(messageTableId) .. " / " .. numPages
         --prev button pressed
         else
-            prevButtonText = tostring(messageTableId) .. " / " .. numPages
-            nextButtonText = tostring(oldIndex) .. " / " .. numPages
+            prevButtonText = tos(messageTableId) .. " / " .. numPages
+            nextButtonText = tos(oldIndex) .. " / " .. numPages
         end
         notePrev:SetText(GetString(PCHAT_COPYXMLPREV) .. " ( " ..  prevButtonText .. " )")
         noteNext:SetText(GetString(PCHAT_COPYXMLNEXT) .. " ( " ..  nextButtonText .. " )")
@@ -2243,7 +2243,7 @@ function pChat.InitializeCopyHandler(control)
 
     -- Show contextualMenu when clicking on a pChatLink
     local function ShowContextMenuOnHandlers(numLine, chanNumber)
---d("pChat ShowContextMenuOnHandlers, chanNumber: "..tostring(chanNumber))
+--d("pChat ShowContextMenuOnHandlers, chanNumber: "..tos(chanNumber))
         db = pChat.db
         ClearMenu()
 
@@ -2266,7 +2266,7 @@ function pChat.InitializeCopyHandler(control)
                     accountName = "@" .. accountName
                 end
                 playerName = (accountName ~= nil and accountName) or characterName
-                playerNameStr = tostring(playerName)
+                playerNameStr = tos(playerName)
             end
 
             local playerNameIsValid = (playerName ~= nil and playerName ~= "" and playerName ~= "nil" and true) or false
@@ -2338,9 +2338,9 @@ function pChat.InitializeCopyHandler(control)
                     if portTypeTextTemplate ~= nil then
                         local portTypeText = ""
                         if portType == "guild" and guildIndexFound ~= nil then
-                            portTypeText = string.format(portTypeTextTemplate, tostring(guildIndexFound), tostring(playerNameStr))
+                            portTypeText = string.format(portTypeTextTemplate, tos(guildIndexFound), tos(playerNameStr))
                         else
-                            portTypeText = string.format(portTypeTextTemplate, tostring(playerNameStr))
+                            portTypeText = string.format(portTypeTextTemplate, tos(playerNameStr))
                         end
                         AddCustomMenuItem(portTypeText, function()
                             pChat.PortToDisplayname(playerName, portType, guildIndexFound)

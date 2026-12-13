@@ -341,7 +341,7 @@ local function checkDisplayName(displayName, portType, p_guildIndex, p_guildInde
     if ZO_IsTableEmpty(args) then return end
     --local displayNameOffset = (portType == "guild" and p_guildIndex ~= nil and 2) or 1
     --local possibleDisplayNameNormal = tostring(args[displayNameOffset])
-    local possibleDisplayNameNormal = tostring(args[1])
+    local possibleDisplayNameNormal = tos(args[1])
     if type(possibleDisplayNameNormal) ~= "string" then return end
     local possibleDisplayName = strlow(possibleDisplayNameNormal)
 
@@ -854,12 +854,12 @@ function pChat.TeleportChanges()
 end
 
 
-EVENT_MANAGER:RegisterForEvent("pChat_GuildCache_EVENT_ADD_ON_LOADED", EVENT_ADD_ON_LOADED, function(eventId, addOnName)
+EM:RegisterForEvent("pChat_GuildCache_EVENT_ADD_ON_LOADED", EVENT_ADD_ON_LOADED, function(eventId, addOnName)
     if addOnName ~= ADDON_NAME then return end
-    EVENT_MANAGER:UnregisterForEvent("pChat_GuildCache_EVENT_ADD_ON_LOADED", EVENT_ADD_ON_LOADED)
-    EVENT_MANAGER:RegisterForEvent("pChat_GuildCache_EVENT_PLAYER_ACTIVATED", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
-    EVENT_MANAGER:RegisterForEvent("pChat_GuildCache_EVENT_GUILD_MEMBER_ADDED", EVENT_GUILD_MEMBER_ADDED, OnGuildMemberAdded)
-    EVENT_MANAGER:RegisterForEvent("pChat_GuildCache_EVENT_GUILD_MEMBER_REMOVED", EVENT_GUILD_MEMBER_REMOVED, OnGuildMemberRemoved)
-    EVENT_MANAGER:RegisterForEvent("pChat_GuildCache_EVENT_GUILD_SELF_JOINED_GUILD", EVENT_GUILD_SELF_JOINED_GUILD, OnGuildSelfJoined)
-    EVENT_MANAGER:RegisterForEvent("pChat_GuildCache_EVENT_GUILD_SELF_LEFT_GUILD", EVENT_GUILD_SELF_LEFT_GUILD, OnGuildSelfLeft)
+    EM:UnregisterForEvent("pChat_GuildCache_EVENT_ADD_ON_LOADED", EVENT_ADD_ON_LOADED)
+    EM:RegisterForEvent("pChat_GuildCache_EVENT_PLAYER_ACTIVATED", EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
+    EM:RegisterForEvent("pChat_GuildCache_EVENT_GUILD_MEMBER_ADDED", EVENT_GUILD_MEMBER_ADDED, OnGuildMemberAdded)
+    EM:RegisterForEvent("pChat_GuildCache_EVENT_GUILD_MEMBER_REMOVED", EVENT_GUILD_MEMBER_REMOVED, OnGuildMemberRemoved)
+    EM:RegisterForEvent("pChat_GuildCache_EVENT_GUILD_SELF_JOINED_GUILD", EVENT_GUILD_SELF_JOINED_GUILD, OnGuildSelfJoined)
+    EM:RegisterForEvent("pChat_GuildCache_EVENT_GUILD_SELF_LEFT_GUILD", EVENT_GUILD_SELF_LEFT_GUILD, OnGuildSelfLeft)
 end)

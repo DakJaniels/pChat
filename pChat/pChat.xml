@@ -129,7 +129,7 @@
 			</Controls>
 		</TopLevelControl>
 
-		<Button name="ZO_ChatWindowIM" mouseOverBlendMode="ADD" inherits="ZO_CloseButton" hidden="true" tier="MEDIUM" layer="CONTROLS" level="1">
+		<Button name="pChat_ChatWindowIM" mouseOverBlendMode="ADD" inherits="ZO_CloseButton" hidden="true" tier="MEDIUM" layer="CONTROLS" level="1">
 			<Dimensions x="16" y="16" />
 			<OnInitialized>
 				pChat_AddIMButton(self)
@@ -146,7 +146,7 @@
 				</Texture>
 			</Controls>
 		</Button>
-		<Button name="ZO_ChatWindowIMLabel" font="$(BOLD_FONT)|$(KB_16)|soft-shadow-thick" inherits="ZO_ButtonBehaviorClickSound" hidden="true" tier="MEDIUM" layer="CONTROLS" level="1">
+		<Button name="pChat_ChatWindowIMLabel" font="$(BOLD_FONT)|$(KB_16)|soft-shadow-thick" inherits="ZO_ButtonBehaviorClickSound" hidden="true" tier="MEDIUM" layer="CONTROLS" level="1">
 			<Dimensions x="90" y="16" />
 			<FontColors
 				normalColor="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL"
@@ -163,7 +163,7 @@
 				pChat_AddIMLabel(self)
 			</OnInitialized>
 		</Button>
-		<Button name="ZO_ChatWindowIMLabelMin" font="$(BOLD_FONT)|$(KB_16)|soft-shadow-thick" inherits="ZO_ButtonBehaviorClickSound" text="IM" hidden="true" tier="MEDIUM" layer="CONTROLS" level="1">
+		<Button name="pChat_ChatWindowIMLabelMin" font="$(BOLD_FONT)|$(KB_16)|soft-shadow-thick" inherits="ZO_ButtonBehaviorClickSound" text="IM" hidden="true" tier="MEDIUM" layer="CONTROLS" level="1">
 			<Dimensions x="24" y="24" />
 			<FontColors
 				normalColor="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_FAILED"
