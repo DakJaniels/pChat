@@ -627,6 +627,8 @@ function pChat.InitializeMessageFormatters()
 
     -- Add pChatLinks Handlers on the whole text except LinkHandlers already here
     -- WARNING : See FormatSysMessage()
+    -- Color spans are processed in one iteration each (prefix + |c…|r). Long LUIE loot
+    -- lines can exceed deconstruct-slot counts of color tags; only bail if start stalls.
     local function AddLinkHandlerToLine(text, chanCode, numLine)
         local rawText = ReformatSysMessages(text) -- FUCK YOU
         logger:Verbose("[pChat]AddLinkHandlerToLine - text: %s, rawText: %s", text, rawText)
@@ -634,75 +636,57 @@ function pChat.InitializeMessageFormatters()
         local start = 1
         local rawTextlen = strlen(rawText)
         local stillToParseCol = true
-        local formattedText
-        local noColorText = ""
         local textToCheck = ""
-
         local startColortag = ""
-
-        local preventLoops = 0
-        local maxLoops = 100 -- This is the max count of items you can deconstruct at a time as well, so in theory, you could use MAX_ITEM_SLOTS_PER_DECONSTRUCTION as the constant here.
-        local colorizedText = true
         local newTextParts = {}
+        -- Paranoia ceiling only; real stuck detection is start not advancing.
+        local maxLoops = rawTextlen + 8
+        local preventLoops = 0
 
-        -- Add safety check for empty or invalid input
         if not rawText or rawTextlen == 0 then
             return text
         end
 
         while stillToParseCol do
-            -- Prevent infinite loops while its still in beta
-            if preventLoops > maxLoops then
-                -- If we hit the limit, return the remaining text as-is
-                if start <= rawTextlen then
-                    local remaining = strsub(rawText, start)
-                    newTextParts[#newTextParts + 1] = remaining
-                end
-                logger:Debug(strfor("Hit loop prevention limit at position %d of %d while processing message: %s", start, rawTextlen, strsub(text, 1, 100) .. "..."))
-                stillToParseCol = false
-                break
-            end
             preventLoops = preventLoops + 1
+            local previousStart = start
 
-            -- Handling Colors, search for color tag
-            local startcol, endcol = strfind(rawText, "|[cC]%x%x%x%x%x%x(.-)|r", start)
+            -- Handling Colors, search for color tag (|r / |R)
+            local startcol, endcol = strfind(rawText, "|[cC]%x%x%x%x%x%x(.-)|[rR]", start)
 
-            -- Not Found
             if startcol == nil then
-                startColortag = ""
                 textToCheck = strsub(rawText, start)
                 stillToParseCol = false
                 newTextParts[#newTextParts + 1] = AddLinkHandlerToString(textToCheck, numLine, chanCode)
-            else
-                -- Add safety check for malformed color tags
-                if endcol and endcol <= rawTextlen then
-                    startColortag = strsub(rawText, startcol, startcol + 7)
-                    -- pChat format all strings
-                    if start == startcol then
-                        -- textToCheck is only (.-)
-                        textToCheck = strsub(rawText, (startcol + 8), (endcol - 2))
-                        -- Change our start -> pos of (.-)
-                        start = endcol + 1
-                        newTextParts[#newTextParts + 1] = startColortag .. AddLinkHandlerToString(textToCheck, numLine, chanCode) .. "|r"
-
-                        -- Do we need to continue ?
-                        if endcol == rawTextlen then
-                            -- We're at the end
-                            stillToParseCol = false
-                        end
-                    else
-                        -- We will check colorized text at next loop
-                        textToCheck = strsub(rawText, start, startcol - 1)
-                        start = startcol
-                        -- Tag color found but need to check some strings before
-                        newTextParts[#newTextParts + 1] = AddLinkHandlerToString(textToCheck, numLine, chanCode)
-                    end
-                else
-                    -- Handle malformed tags by treating remaining text as non-colored
-                    textToCheck = strsub(rawText, start)
-                    stillToParseCol = false
+            elseif endcol and endcol <= rawTextlen then
+                -- Non-colored prefix before this color span (same iteration)
+                if start < startcol then
+                    textToCheck = strsub(rawText, start, startcol - 1)
                     newTextParts[#newTextParts + 1] = AddLinkHandlerToString(textToCheck, numLine, chanCode)
                 end
+
+                startColortag = strsub(rawText, startcol, startcol + 7)
+                textToCheck = strsub(rawText, startcol + 8, endcol - 2)
+                newTextParts[#newTextParts + 1] = startColortag .. AddLinkHandlerToString(textToCheck, numLine, chanCode) .. "|r"
+                start = endcol + 1
+
+                if endcol == rawTextlen or start > rawTextlen then
+                    stillToParseCol = false
+                end
+            else
+                -- Malformed tags: treat remaining text as non-colored
+                textToCheck = strsub(rawText, start)
+                stillToParseCol = false
+                newTextParts[#newTextParts + 1] = AddLinkHandlerToString(textToCheck, numLine, chanCode)
+            end
+
+            -- Stuck or absolute paranoia: append remainder without further color splitting
+            if stillToParseCol and (start <= previousStart or preventLoops > maxLoops) then
+                if start <= rawTextlen then
+                    newTextParts[#newTextParts + 1] = strsub(rawText, start)
+                end
+                logger:Debug(strfor("AddLinkHandlerToLine stalled at position %d of %d (loops=%d): %s", start, rawTextlen, preventLoops, strsub(text, 1, 100) .. "..."))
+                stillToParseCol = false
             end
         end
 
